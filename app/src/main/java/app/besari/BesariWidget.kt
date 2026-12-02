@@ -8,48 +8,55 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 
-/** Home-screen widget: current state, live countdown, and Chicken / Beef / Dairy / Stop buttons. */
-class BesariWidget : AppWidgetProvider() {
+/**
+ * Home-screen widgets: current state and live countdown, optionally with
+ * Chicken / Beef / Dairy / Stop buttons. All sizes share the same view IDs.
+ */
+abstract class BaseWidget(
+    private val layoutRes: Int,
+    /** Compact widgets show "BESARI" only; the picture tells chicken from beef. */
+    private val compact: Boolean,
+    private val hasButtons: Boolean,
+) : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         // Also finishes a timer whose alarm was missed, then redraws every widget.
         TimerController.restore(context)
     }
 
-    companion object {
-        fun updateAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, BesariWidget::class.java))
-            if (ids.isNotEmpty()) manager.updateAppWidget(ids, buildViews(context))
+    fun buildViews(context: Context): RemoteViews {
+        val views = RemoteViews(context.packageName, layoutRes)
+        val mode = TimerPrefs.activeMode(context)
+        val remaining = TimerPrefs.endTimeMillis(context) - System.currentTimeMillis()
+
+        if (mode != null && remaining > 0) {
+            val title = if (compact) {
+                context.getString(mode.stateRes)
+            } else {
+                Notifications.stateTitle(context, mode)
+            }
+            views.setImageViewResource(R.id.widget_art, mode.artRes)
+            views.setTextViewText(R.id.widget_state, title)
+            views.setTextColor(R.id.widget_state, mode.argb)
+            views.setChronometer(
+                R.id.widget_timer, SystemClock.elapsedRealtime() + remaining, null, true
+            )
+            views.setChronometerCountDown(R.id.widget_timer, true)
+            views.setViewVisibility(R.id.widget_timer, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_subtitle, View.GONE)
+        } else {
+            views.setImageViewResource(R.id.widget_art, R.drawable.art_leaf)
+            views.setTextViewText(R.id.widget_state, context.getString(R.string.parve))
+            views.setTextColor(R.id.widget_state, Mode.PARVE_GREEN)
+            views.setChronometer(R.id.widget_timer, SystemClock.elapsedRealtime(), null, false)
+            views.setViewVisibility(R.id.widget_timer, View.GONE)
+            views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
         }
 
-        private fun buildViews(context: Context): RemoteViews {
-            val views = RemoteViews(context.packageName, R.layout.widget_besari)
-            val mode = TimerPrefs.activeMode(context)
-            val remaining = TimerPrefs.endTimeMillis(context) - System.currentTimeMillis()
-
-            if (mode != null && remaining > 0) {
-                views.setImageViewResource(R.id.widget_art, mode.artRes)
-                views.setTextViewText(R.id.widget_state, Notifications.stateTitle(context, mode))
-                views.setTextColor(R.id.widget_state, mode.argb)
-                views.setChronometer(
-                    R.id.widget_timer, SystemClock.elapsedRealtime() + remaining, null, true
-                )
-                views.setChronometerCountDown(R.id.widget_timer, true)
-                views.setViewVisibility(R.id.widget_timer, View.VISIBLE)
-                views.setViewVisibility(R.id.widget_subtitle, View.GONE)
-                views.setViewVisibility(R.id.widget_stop, View.VISIBLE)
-            } else {
-                views.setImageViewResource(R.id.widget_art, R.drawable.art_leaf)
-                views.setTextViewText(R.id.widget_state, context.getString(R.string.parve))
-                views.setTextColor(R.id.widget_state, Mode.PARVE_GREEN)
-                views.setChronometer(R.id.widget_timer, SystemClock.elapsedRealtime(), null, false)
-                views.setViewVisibility(R.id.widget_timer, View.GONE)
-                views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
-                views.setViewVisibility(R.id.widget_stop, View.GONE)
-            }
-
-            views.setOnClickPendingIntent(R.id.widget_header, Notifications.openAppIntent(context))
+        views.setOnClickPendingIntent(R.id.widget_header, Notifications.openAppIntent(context))
+        if (hasButtons) {
+            val running = mode != null && remaining > 0
+            views.setViewVisibility(R.id.widget_stop, if (running) View.VISIBLE else View.GONE)
             views.setOnClickPendingIntent(
                 R.id.widget_chicken, TimerReceiver.startIntent(context, Mode.CHICKEN)
             )
@@ -60,7 +67,33 @@ class BesariWidget : AppWidgetProvider() {
                 R.id.widget_dairy, TimerReceiver.startIntent(context, Mode.DAIRY)
             )
             views.setOnClickPendingIntent(R.id.widget_stop, TimerReceiver.stopIntent(context))
-            return views
+        }
+        return views
+    }
+
+    companion object {
+        private val PROVIDERS: List<BaseWidget> by lazy {
+            listOf(BesariWidget(), BesariWidgetStrip(), BesariWidgetSquare(), BesariWidgetMini())
+        }
+
+        fun updateAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            PROVIDERS.forEach { provider ->
+                val ids = manager.getAppWidgetIds(ComponentName(context, provider.javaClass))
+                if (ids.isNotEmpty()) manager.updateAppWidget(ids, provider.buildViews(context))
+            }
         }
     }
 }
+
+/** 4×2: picture, full state title, countdown, and text buttons. */
+class BesariWidget : BaseWidget(R.layout.widget_besari, compact = false, hasButtons = true)
+
+/** 4×1: one row with picture, state, countdown and icon buttons. */
+class BesariWidgetStrip : BaseWidget(R.layout.widget_strip, compact = true, hasButtons = true)
+
+/** 2×2: state and countdown on top, 2×2 grid of icon buttons. */
+class BesariWidgetSquare : BaseWidget(R.layout.widget_square, compact = true, hasButtons = true)
+
+/** 2×1: picture, state and countdown only; tap opens the app. */
+class BesariWidgetMini : BaseWidget(R.layout.widget_mini, compact = true, hasButtons = false)

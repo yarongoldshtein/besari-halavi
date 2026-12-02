@@ -31,15 +31,15 @@ enum class Mode(
 
     val artRes: Int
         get() = when (this) {
-            CHICKEN -> R.drawable.art_meat
-            BEEF -> R.drawable.art_steak
+            CHICKEN -> R.drawable.art_chicken
+            BEEF -> R.drawable.art_cow
             DAIRY -> R.drawable.art_milk
         }
 
     val statIconRes: Int
         get() = when (this) {
-            CHICKEN -> R.drawable.ic_stat_besari
-            BEEF -> R.drawable.ic_stat_beef
+            CHICKEN -> R.drawable.ic_stat_chicken
+            BEEF -> R.drawable.ic_stat_cow
             DAIRY -> R.drawable.ic_stat_halavi
         }
 

@@ -34,7 +34,7 @@ class TimerReceiver : BroadcastReceiver() {
         const val ACTION_STOP = "app.besari.action.STOP"
         const val ACTION_START = "app.besari.action.START"
         const val ACTION_REPOST = "app.besari.action.REPOST"
-        private const val EXTRA_MODE = "mode"
+        const val EXTRA_MODE = "mode"
 
         fun stopIntent(context: Context): PendingIntent =
             PendingIntent.getBroadcast(

@@ -40,4 +40,10 @@
     <string name="channel_parve">PARVE alerts</string>
     <string name="channel_parve_desc">Tells you when a timer ends and you are PARVE again</string>
     <string name="widget_description">Shows PARVE / BESARI / HALAVI and starts timers</string>
+    <string name="widget_mini_description">Shows PARVE / BESARI / HALAVI and the time left</string>
+    <string name="widget_large">Besari Halavi (large)</string>
+    <string name="widget_strip">Besari Halavi (strip)</string>
+    <string name="widget_square">Besari Halavi (square)</string>
+    <string name="widget_mini">Besari Halavi (mini)</string>
+    <string name="parve_short">Meat or dairy</string>
 </resources>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="6dp">
+
+    <LinearLayout
+        android:id="@+id/widget_header"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_art"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/art_leaf" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/parve"
+                android:textColor="#3A9B4A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Chronometer
+                android:id="@+id/widget_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#222222"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/widget_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/parve_short"
+                android:textColor="#555555"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/widget_chicken"
+        style="@style/WidgetIconButton"
+        android:contentDescription="@string/chicken"
+        android:src="@drawable/art_chicken" />
+
+    <ImageView
+        android:id="@+id/widget_beef"
+        style="@style/WidgetIconButton"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/beef"
+        android:src="@drawable/art_cow" />
+
+    <ImageView
+        android:id="@+id/widget_dairy"
+        style="@style/WidgetIconButton"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/dairy"
+        android:src="@drawable/art_milk" />
+
+    <ImageView
+        android:id="@+id/widget_stop"
+        style="@style/WidgetIconButton"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/stop"
+        android:src="@drawable/ic_widget_stop"
+        android:visibility="gone" />
+</LinearLayout>

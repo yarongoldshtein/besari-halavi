@@ -445,8 +445,3 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
         Switch(checked = checked, onCheckedChange = null)
     }
 }
-
-private fun formatRemaining(millis: Long): String {
-    val total = (millis.coerceAtLeast(0) + 999) / 1000
-    return "%d:%02d:%02d".format(total / 3600, (total % 3600) / 60, total % 60)
-}

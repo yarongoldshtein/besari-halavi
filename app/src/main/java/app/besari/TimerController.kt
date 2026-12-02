@@ -16,7 +16,7 @@ object TimerController {
         Notifications.cancelParve(context)
         Notifications.showTimer(context, mode, end)
         scheduleAlarm(context, end)
-        BesariWidget.updateAll(context)
+        BaseWidget.updateAll(context)
     }
 
     /** Back to PARVE: removes the status-bar icon and sends the PARVE push. */
@@ -26,7 +26,7 @@ object TimerController {
         cancelAlarm(context)
         Notifications.cancelTimer(context)
         Notifications.showParve(context, mode, stoppedEarly)
-        BesariWidget.updateAll(context)
+        BaseWidget.updateAll(context)
     }
 
     /** Re-creates the notification, alarm and widget after reboot / update / settings change. */
@@ -34,12 +34,12 @@ object TimerController {
         val mode = TimerPrefs.activeMode(context)
         val end = TimerPrefs.endTimeMillis(context)
         when {
-            mode == null -> BesariWidget.updateAll(context)
+            mode == null -> BaseWidget.updateAll(context)
             end <= System.currentTimeMillis() -> finish(context, stoppedEarly = false)
             else -> {
                 Notifications.showTimer(context, mode, end)
                 scheduleAlarm(context, end)
-                BesariWidget.updateAll(context)
+                BaseWidget.updateAll(context)
             }
         }
     }
