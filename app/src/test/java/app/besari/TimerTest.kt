@@ -190,6 +190,32 @@ class TimerTest {
     }
 
     @Test
+    fun allTimersShownByDefault() {
+        assertEquals(Mode.entries.toList(), TimerPrefs.shownModes(context))
+    }
+
+    @Test
+    fun timersCanBeHiddenButNotTheLastOne() {
+        assertTrue(TimerPrefs.setTimerShown(context, Mode.CHICKEN, false))
+        assertTrue(TimerPrefs.setTimerShown(context, Mode.BEEF, false))
+        assertEquals(listOf(Mode.DAIRY), TimerPrefs.shownModes(context))
+
+        assertFalse(TimerPrefs.setTimerShown(context, Mode.DAIRY, false))
+        assertTrue(TimerPrefs.isTimerShown(context, Mode.DAIRY))
+
+        assertTrue(TimerPrefs.setTimerShown(context, Mode.CHICKEN, true))
+        assertEquals(listOf(Mode.CHICKEN, Mode.DAIRY), TimerPrefs.shownModes(context))
+    }
+
+    @Test
+    fun notificationShowsEndTimeIn24Hours() {
+        TimerController.start(context, Mode.BEEF)
+        val expected = formatClock(TimerPrefs.endTimeMillis(context))
+        assertEquals("עד $expected", timerNotification()!!.text())
+        assertFalse(timerNotification()!!.text()!!.contains("AM") || timerNotification()!!.text()!!.contains("PM"))
+    }
+
+    @Test
     fun timerFromOlderVersionWithoutModeCountsAsBeef() {
         context.getSharedPreferences("besari_timer", Context.MODE_PRIVATE).edit()
             .putLong("end_time_millis", System.currentTimeMillis() + 60_000)

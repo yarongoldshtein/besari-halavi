@@ -29,6 +29,20 @@ enum class Mode(
             DAIRY -> R.string.ate_dairy
         }
 
+    val showTimerRes: Int
+        get() = when (this) {
+            CHICKEN -> R.string.show_timer_chicken
+            BEEF -> R.string.show_timer_beef
+            DAIRY -> R.string.show_timer_dairy
+        }
+
+    val waitTitleRes: Int
+        get() = when (this) {
+            CHICKEN -> R.string.wait_chicken
+            BEEF -> R.string.wait_beef
+            DAIRY -> R.string.wait_dairy
+        }
+
     val artRes: Int
         get() = when (this) {
             CHICKEN -> R.drawable.art_chicken
@@ -51,5 +65,12 @@ enum class Mode(
         val PARVE_GREEN = 0xFF3A9B4A.toInt()
 
         fun fromKey(key: String?): Mode? = Mode.entries.firstOrNull { it.key == key }
+
+        /** The widget button that starts each timer. */
+        fun widgetButtonId(mode: Mode): Int = when (mode) {
+            CHICKEN -> R.id.widget_chicken
+            BEEF -> R.id.widget_beef
+            DAIRY -> R.id.widget_dairy
+        }
     }
 }

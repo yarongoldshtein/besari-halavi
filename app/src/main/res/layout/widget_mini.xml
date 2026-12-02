@@ -12,8 +12,8 @@
 
     <ImageView
         android:id="@+id/widget_art"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:importantForAccessibility="no"
         android:src="@drawable/art_leaf" />
 
@@ -30,7 +30,7 @@
             android:maxLines="1"
             android:text="@string/parve"
             android:textColor="#3A9B4A"
-            android:textSize="14sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <Chronometer
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#222222"
-            android:textSize="13sp"
+            android:textSize="16sp"
             android:visibility="gone" />
 
         <TextView
@@ -48,6 +48,6 @@
             android:maxLines="1"
             android:text="@string/parve_short"
             android:textColor="#555555"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

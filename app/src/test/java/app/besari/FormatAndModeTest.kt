@@ -22,6 +22,17 @@ class FormatAndModeTest {
     }
 
     @Test
+    fun formatClock_is24Hour() {
+        fun at(hour: Int, minute: Int) = java.util.Calendar.getInstance().apply {
+            set(2026, 0, 1, hour, minute, 0)
+        }.timeInMillis
+        assertEquals("18:42", formatClock(at(18, 42)))
+        assertEquals("09:05", formatClock(at(9, 5)))
+        assertEquals("00:00", formatClock(at(0, 0)))
+        assertEquals("23:59", formatClock(at(23, 59)))
+    }
+
+    @Test
     fun formatRemaining_roundsUpAndNeverGoesNegative() {
         assertEquals("0:00:00", formatRemaining(0))
         assertEquals("0:00:00", formatRemaining(-5_000))

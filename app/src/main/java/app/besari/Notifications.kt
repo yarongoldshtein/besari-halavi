@@ -7,8 +7,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import java.text.DateFormat
-import java.util.Date
 
 object Notifications {
     private const val CHANNEL_TIMER = "timer_ongoing"
@@ -69,7 +67,7 @@ object Notifications {
         val remaining = endTime - System.currentTimeMillis()
         if (remaining <= 0) return
         createChannels(context)
-        val endText = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(endTime))
+        val endText = formatClock(endTime)
         val channel = if (TimerPrefs.showIcon(context, mode)) CHANNEL_TIMER else CHANNEL_TIMER_HIDDEN
         // If the user swipes it away (allowed on Android 14+), put it back while the timer runs.
         val repostIntent = PendingIntent.getBroadcast(

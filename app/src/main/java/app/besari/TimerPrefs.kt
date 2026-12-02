@@ -1,6 +1,9 @@
 package app.besari
 
 import android.content.Context
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Persistent timer state. No active mode (end time 0) means PARVE. */
 object TimerPrefs {
@@ -54,6 +57,21 @@ object TimerPrefs {
         prefs(context).edit().putBoolean(KEY_SHOW_HALAVI_ICON, show).apply()
     }
 
+    private fun shownKey(mode: Mode) = "show_timer_${mode.key}"
+
+    /** Whether [mode]'s timer appears on the main screen and in the widgets. */
+    fun isTimerShown(context: Context, mode: Mode): Boolean =
+        prefs(context).getBoolean(shownKey(mode), true)
+
+    fun shownModes(context: Context): List<Mode> = Mode.entries.filter { isTimerShown(context, it) }
+
+    /** Returns false, and changes nothing, if this would hide the last visible timer. */
+    fun setTimerShown(context: Context, mode: Mode, show: Boolean): Boolean {
+        if (!show && shownModes(context) == listOf(mode)) return false
+        prefs(context).edit().putBoolean(shownKey(mode), show).apply()
+        return true
+    }
+
     fun showIcon(context: Context, mode: Mode): Boolean =
         if (mode.isBesari) showBesariIcon(context) else showHalaviIcon(context)
 }
@@ -75,6 +93,10 @@ fun formatDuration(minutes: Int): String {
         else -> "$hours ו-$mins"
     }
 }
+
+/** Clock time in 24-hour format, e.g. "18:42". */
+fun formatClock(millis: Long): String =
+    SimpleDateFormat("HH:mm", Locale.ROOT).format(Date(millis))
 
 /** H:MM:SS, rounded up so the countdown never shows 0:00:00 before the end. */
 fun formatRemaining(millis: Long): String {

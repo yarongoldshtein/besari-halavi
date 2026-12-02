@@ -57,6 +57,13 @@ abstract class BaseWidget(
         if (hasButtons) {
             val running = mode != null && remaining > 0
             views.setViewVisibility(R.id.widget_stop, if (running) View.VISIBLE else View.GONE)
+            // Timers hidden in Settings lose their button.
+            Mode.entries.forEach { m ->
+                views.setViewVisibility(
+                    Mode.widgetButtonId(m),
+                    if (TimerPrefs.isTimerShown(context, m)) View.VISIBLE else View.GONE,
+                )
+            }
             views.setOnClickPendingIntent(
                 R.id.widget_chicken, TimerReceiver.startIntent(context, Mode.CHICKEN)
             )

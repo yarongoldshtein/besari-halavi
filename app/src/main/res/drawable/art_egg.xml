@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp" android:height="38dp"
+    android:viewportWidth="30" android:viewportHeight="38">
+    <!-- egg -->
+    <path android:fillColor="#FFF3DC" android:strokeColor="#C9A66B" android:strokeWidth="1.8"
+        android:pathData="M15,2 C21.5,2 27.5,12 27.5,22 C27.5,30.5 22,36 15,36 C8,36 2.5,30.5 2.5,22 C2.5,12 8.5,2 15,2 Z" />
+    <!-- shine -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M8.5,13 C9.5,9.5 11.5,7 13.5,6.5 C12,9 11,11.5 10.5,14.5 C10.2,16 8.2,15 8.5,13 Z" />
+    <!-- face -->
+    <path android:fillColor="#3B2A26"
+        android:pathData="M10.3,21.5 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z M16.9,21.5 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z" />
+    <path android:pathData="M13.2,25 Q15,26.8 16.8,25" android:strokeColor="#3B2A26"
+        android:strokeWidth="1.2" android:strokeLineCap="round" />
+</vector>

@@ -53,6 +53,26 @@ class WidgetTest {
     }
 
     @Test
+    fun hiddenTimersLoseTheirWidgetButtons() {
+        val large = add(BesariWidget::class.java, R.layout.widget_besari)
+        val strip = add(BesariWidgetStrip::class.java, R.layout.widget_strip)
+        val square = add(BesariWidgetSquare::class.java, R.layout.widget_square)
+
+        TimerPrefs.setTimerShown(context, Mode.CHICKEN, false)
+        BaseWidget.updateAll(context)
+
+        listOf(large, strip, square).forEach {
+            assertEquals(View.GONE, visibility(it, R.id.widget_chicken))
+            assertEquals(View.VISIBLE, visibility(it, R.id.widget_beef))
+            assertEquals(View.VISIBLE, visibility(it, R.id.widget_dairy))
+        }
+
+        TimerPrefs.setTimerShown(context, Mode.CHICKEN, true)
+        BaseWidget.updateAll(context)
+        assertEquals(View.VISIBLE, visibility(strip, R.id.widget_chicken))
+    }
+
+    @Test
     fun compactWidgets_showShortState() {
         val strip = add(BesariWidgetStrip::class.java, R.layout.widget_strip)
         val square = add(BesariWidgetSquare::class.java, R.layout.widget_square)

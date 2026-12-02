@@ -28,6 +28,14 @@
     <string name="minutes">דקות</string>
     <string name="custom_summary">מותאם אישית: %1$s</string>
     <string name="applies_next">משך חדש ייכנס לתוקף בפעם הבאה שתפעילו את הטיימר.</string>
+    <string name="timers_shown">טיימרים להצגה</string>
+    <string name="show_timer_chicken">טיימר עוף</string>
+    <string name="show_timer_beef">טיימר בקר</string>
+    <string name="show_timer_dairy">טיימר חלבי</string>
+    <string name="show_timer_desc">מוצג במסך הראשי ובווידג׳טים</string>
+    <string name="show_timer_last">חייב להישאר לפחות טיימר אחד</string>
+    <string name="art_hint">הקישו על הציור</string>
+    <string name="moo">מוווו!</string>
     <string name="status_bar">שורת המצב</string>
     <string name="show_besari_icon">הצגת סמל בשרי</string>
     <string name="show_besari_icon_desc">בזמן שטיימר עוף או בקר פועל. כשכבוי, הטיימר נשאר בלוח ההתראות בלי סמל.</string>
