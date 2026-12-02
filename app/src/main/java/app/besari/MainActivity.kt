@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -41,6 +42,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.lightColorScheme
@@ -215,6 +217,8 @@ private fun SettingsScreen(onBack: () -> Unit) {
     var hoursText by rememberSaveable { mutableStateOf((saved / 60).toString()) }
     var minutesText by rememberSaveable { mutableStateOf((saved % 60).toString()) }
     var exactAllowed by remember { mutableStateOf(TimerController.canScheduleExact(context)) }
+    var showBesari by remember { mutableStateOf(TimerPrefs.showBesariIcon(context)) }
+    var showHalavi by remember { mutableStateOf(TimerPrefs.showHalaviIcon(context)) }
 
     LifecycleResumeEffect(Unit) {
         exactAllowed = TimerController.canScheduleExact(context)
@@ -313,6 +317,33 @@ private fun SettingsScreen(onBack: () -> Unit) {
                 stringResource(R.string.applies_next),
                 style = MaterialTheme.typography.bodySmall,
             )
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(R.string.status_bar),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(vertical = 12.dp),
+            )
+            SwitchRow(
+                title = stringResource(R.string.show_besari_icon),
+                description = stringResource(R.string.show_besari_icon_desc),
+                checked = showBesari,
+                onChange = {
+                    showBesari = it
+                    TimerPrefs.setShowBesariIcon(context, it)
+                    // Re-post a running timer's notification on the matching channel.
+                    Notifications.cancelBesari(context)
+                    TimerController.restore(context)
+                },
+            )
+            SwitchRow(
+                title = stringResource(R.string.show_halavi_icon),
+                description = stringResource(R.string.show_halavi_icon_desc),
+                checked = showHalavi,
+                onChange = {
+                    showHalavi = it
+                    TimerPrefs.setShowHalaviIcon(context, it)
+                },
+            )
             if (!exactAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 Spacer(Modifier.height(24.dp))
                 Text(
@@ -346,6 +377,28 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
         RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(16.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, onValueChange = onChange, role = Role.Switch)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

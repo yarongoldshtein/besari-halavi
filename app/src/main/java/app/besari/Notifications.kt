@@ -13,6 +13,9 @@ import java.util.Date
 object Notifications {
     private const val CHANNEL_BESARI = "besari_ongoing"
     private const val CHANNEL_HALAVI = "halavi_alert"
+    // MIN importance = shown in the notification shade only, no status-bar icon.
+    private const val CHANNEL_BESARI_HIDDEN = "besari_ongoing_hidden"
+    private const val CHANNEL_HALAVI_HIDDEN = "halavi_alert_hidden"
     private const val ID_BESARI = 1
     private const val ID_HALAVI = 2
 
@@ -34,6 +37,20 @@ object Notifications {
                 context.getString(R.string.channel_halavi),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply { description = context.getString(R.string.channel_halavi_desc) }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_BESARI_HIDDEN,
+                context.getString(R.string.channel_besari_hidden),
+                NotificationManager.IMPORTANCE_MIN,
+            ).apply { setShowBadge(false) }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_HALAVI_HIDDEN,
+                context.getString(R.string.channel_halavi_hidden),
+                NotificationManager.IMPORTANCE_MIN,
+            )
         )
     }
 
@@ -64,7 +81,8 @@ object Notifications {
             Intent(context, TimerReceiver::class.java).setAction(TimerReceiver.ACTION_REPOST),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = NotificationCompat.Builder(context, CHANNEL_BESARI)
+        val channel = if (TimerPrefs.showBesariIcon(context)) CHANNEL_BESARI else CHANNEL_BESARI_HIDDEN
+        val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_besari)
             .setContentTitle(context.getString(R.string.besari))
             .setContentText(context.getString(R.string.besari_until, endText))
@@ -95,11 +113,12 @@ object Notifications {
         val text = context.getString(
             if (stoppedEarly) R.string.halavi_stopped else R.string.halavi_done
         )
-        val n = NotificationCompat.Builder(context, CHANNEL_HALAVI)
+        val showIcon = TimerPrefs.showHalaviIcon(context)
+        val n = NotificationCompat.Builder(context, if (showIcon) CHANNEL_HALAVI else CHANNEL_HALAVI_HIDDEN)
             .setSmallIcon(R.drawable.ic_stat_halavi)
             .setContentTitle(context.getString(R.string.halavi))
             .setContentText(text)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (showIcon) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_MIN)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))

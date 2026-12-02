@@ -23,4 +23,11 @@
     <string name="channel_besari_desc">Shows the meat icon in the status bar while the timer runs</string>
     <string name="channel_halavi">HALAVI alerts</string>
     <string name="channel_halavi_desc">Tells you when you can eat dairy</string>
+    <string name="channel_besari_hidden">BESARI timer (no icon)</string>
+    <string name="channel_halavi_hidden">HALAVI alerts (no icon)</string>
+    <string name="status_bar">Status bar</string>
+    <string name="show_besari_icon">Show BESARI icon</string>
+    <string name="show_besari_icon_desc">While the timer runs. When off, the timer stays in the notification shade without an icon.</string>
+    <string name="show_halavi_icon">Show HALAVI icon</string>
+    <string name="show_halavi_icon_desc">When the time is up. When off, the HALAVI notification arrives quietly in the notification shade: no icon, pop-up or sound.</string>
 </resources>

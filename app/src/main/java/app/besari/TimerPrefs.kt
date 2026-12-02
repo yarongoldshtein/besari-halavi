@@ -7,6 +7,8 @@ object TimerPrefs {
     private const val FILE = "besari_timer"
     private const val KEY_DURATION_MIN = "duration_minutes"
     private const val KEY_END_TIME = "end_time_millis"
+    private const val KEY_SHOW_BESARI_ICON = "show_besari_icon"
+    private const val KEY_SHOW_HALAVI_ICON = "show_halavi_icon"
 
     const val DEFAULT_DURATION_MIN = 6 * 60
     val PRESET_HOURS = listOf(1, 3, 4, 5, 6)
@@ -29,6 +31,20 @@ object TimerPrefs {
     }
 
     fun isRunning(context: Context): Boolean = endTimeMillis(context) > 0L
+
+    fun showBesariIcon(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHOW_BESARI_ICON, true)
+
+    fun setShowBesariIcon(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHOW_BESARI_ICON, show).apply()
+    }
+
+    fun showHalaviIcon(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHOW_HALAVI_ICON, true)
+
+    fun setShowHalaviIcon(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHOW_HALAVI_ICON, show).apply()
+    }
 }
 
 fun formatDuration(minutes: Int): String {
