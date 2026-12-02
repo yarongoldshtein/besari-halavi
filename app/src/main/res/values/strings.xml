@@ -2,7 +2,7 @@
     <string name="app_name">Besari Halavi</string>
     <string name="besari">BESARI</string>
     <string name="halavi">HALAVI</string>
-    <string name="besari_until">Until HALAVI at %1$s</string>
+    <string name="besari_until">Until %1$s</string>
     <string name="halavi_at">HALAVI at %1$s</string>
     <string name="halavi_done">Time is up. You can now eat dairy!</string>
     <string name="halavi_stopped">Timer stopped. You can now eat dairy.</string>
