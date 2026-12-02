@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <!-- stem -->
+    <path android:pathData="M10,58 Q14,52 19,47" android:strokeColor="#2F7D32"
+        android:strokeWidth="3" android:strokeLineCap="round" />
+    <!-- leaf -->
+    <path android:fillColor="#7CC576" android:strokeColor="#2F7D32" android:strokeWidth="2.5" android:strokeLineJoin="round"
+        android:pathData="M16,50 C9,30 22,10 56,7 C59,36 44,55 16,50 Z" />
+    <!-- shine -->
+    <path android:fillColor="#A8DCA0"
+        android:pathData="M22,30 C25,21 33,15 42,12.5 C35,17 29,22 25.5,30 C24.5,32 21.4,32 22,30 Z" />
+    <!-- face: blush, eyes, eye shine, smile -->
+    <path android:fillColor="#F7A7B4"
+        android:pathData="M25.4,39 a2.6,1.9 0 1,0 5.2,0 a2.6,1.9 0 1,0 -5.2,0 Z M41.4,35 a2.6,1.9 0 1,0 5.2,0 a2.6,1.9 0 1,0 -5.2,0 Z" />
+    <path android:fillColor="#1F3A1F"
+        android:pathData="M29.4,33.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z M38.4,30.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M31.4,32.6 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M40.4,29.6 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z" />
+    <path android:pathData="M33.5,38.5 Q37.5,40.5 40.5,36" android:strokeColor="#1F3A1F"
+        android:strokeWidth="1.8" android:strokeLineCap="round" />
+</vector>

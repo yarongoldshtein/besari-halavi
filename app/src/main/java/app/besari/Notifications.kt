@@ -11,50 +11,46 @@ import java.text.DateFormat
 import java.util.Date
 
 object Notifications {
-    private const val CHANNEL_BESARI = "besari_ongoing"
-    private const val CHANNEL_HALAVI = "halavi_alert"
+    private const val CHANNEL_TIMER = "timer_ongoing"
     // MIN importance = shown in the notification shade only, no status-bar icon.
-    private const val CHANNEL_BESARI_HIDDEN = "besari_ongoing_hidden"
-    private const val CHANNEL_HALAVI_HIDDEN = "halavi_alert_hidden"
-    private const val ID_BESARI = 1
-    private const val ID_HALAVI = 2
+    private const val CHANNEL_TIMER_HIDDEN = "timer_ongoing_hidden"
+    private const val CHANNEL_PARVE = "parve_alert"
+    private val OLD_CHANNELS = listOf(
+        "besari_ongoing", "besari_ongoing_hidden", "halavi_alert", "halavi_alert_hidden",
+    )
+    private const val ID_TIMER = 1
+    private const val ID_PARVE = 2
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
+        OLD_CHANNELS.forEach { nm.deleteNotificationChannel(it) }
         nm.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_BESARI,
-                context.getString(R.string.channel_besari),
+                CHANNEL_TIMER,
+                context.getString(R.string.channel_timer),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = context.getString(R.string.channel_besari_desc)
+                description = context.getString(R.string.channel_timer_desc)
                 setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_HALAVI,
-                context.getString(R.string.channel_halavi),
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = context.getString(R.string.channel_halavi_desc) }
-        )
-        nm.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_BESARI_HIDDEN,
-                context.getString(R.string.channel_besari_hidden),
+                CHANNEL_TIMER_HIDDEN,
+                context.getString(R.string.channel_timer_hidden),
                 NotificationManager.IMPORTANCE_MIN,
             ).apply { setShowBadge(false) }
         )
         nm.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_HALAVI_HIDDEN,
-                context.getString(R.string.channel_halavi_hidden),
-                NotificationManager.IMPORTANCE_MIN,
-            )
+                CHANNEL_PARVE,
+                context.getString(R.string.channel_parve),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply { description = context.getString(R.string.channel_parve_desc) }
         )
     }
 
-    private fun openAppIntent(context: Context): PendingIntent =
+    fun openAppIntent(context: Context): PendingIntent =
         PendingIntent.getActivity(
             context,
             0,
@@ -62,30 +58,30 @@ object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    /** Ongoing notification: keeps the meat icon in the status bar until [endTime]. */
-    fun showBesari(context: Context, endTime: Long) {
+    /** "BESARI · Chicken", "BESARI · Beef" or "HALAVI". */
+    fun stateTitle(context: Context, mode: Mode): String {
+        val state = context.getString(mode.stateRes)
+        return if (mode.isBesari) "$state · ${context.getString(mode.foodRes)}" else state
+    }
+
+    /** Ongoing notification: keeps the mode's icon in the status bar until [endTime]. */
+    fun showTimer(context: Context, mode: Mode, endTime: Long) {
         val remaining = endTime - System.currentTimeMillis()
         if (remaining <= 0) return
         createChannels(context)
         val endText = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(endTime))
-        val stopIntent = PendingIntent.getBroadcast(
-            context,
-            1,
-            Intent(context, TimerReceiver::class.java).setAction(TimerReceiver.ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        // If the user swipes it away (allowed on Android 14+), put it back while still BESARI.
+        val channel = if (TimerPrefs.showIcon(context, mode)) CHANNEL_TIMER else CHANNEL_TIMER_HIDDEN
+        // If the user swipes it away (allowed on Android 14+), put it back while the timer runs.
         val repostIntent = PendingIntent.getBroadcast(
             context,
             2,
             Intent(context, TimerReceiver::class.java).setAction(TimerReceiver.ACTION_REPOST),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val channel = if (TimerPrefs.showBesariIcon(context)) CHANNEL_BESARI else CHANNEL_BESARI_HIDDEN
         val n = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_stat_besari)
-            .setContentTitle(context.getString(R.string.besari))
-            .setContentText(context.getString(R.string.besari_until, endText))
+            .setSmallIcon(mode.statIconRes)
+            .setContentTitle(stateTitle(context, mode))
+            .setContentText(context.getString(R.string.until, endText))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -98,36 +94,40 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(openAppIntent(context))
             .setDeleteIntent(repostIntent)
-            .addAction(0, context.getString(R.string.stop), stopIntent)
+            .addAction(0, context.getString(R.string.stop), TimerReceiver.stopIntent(context))
             .build()
-        notify(context, ID_BESARI, n)
+        notify(context, ID_TIMER, n)
     }
 
-    fun cancelBesari(context: Context) {
-        NotificationManagerCompat.from(context).cancel(ID_BESARI)
+    fun cancelTimer(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_TIMER)
     }
 
-    /** Push notification: the user may now eat dairy. */
-    fun showHalavi(context: Context, stoppedEarly: Boolean) {
+    /** Push notification: back to PARVE after [endedMode]'s timer. */
+    fun showParve(context: Context, endedMode: Mode, stoppedEarly: Boolean) {
         createChannels(context)
         val text = context.getString(
-            if (stoppedEarly) R.string.halavi_stopped else R.string.halavi_done
+            when {
+                endedMode.isBesari && stoppedEarly -> R.string.parve_after_meat_stopped
+                endedMode.isBesari -> R.string.parve_after_meat
+                stoppedEarly -> R.string.parve_after_dairy_stopped
+                else -> R.string.parve_after_dairy
+            }
         )
-        val showIcon = TimerPrefs.showHalaviIcon(context)
-        val n = NotificationCompat.Builder(context, if (showIcon) CHANNEL_HALAVI else CHANNEL_HALAVI_HIDDEN)
-            .setSmallIcon(R.drawable.ic_stat_halavi)
-            .setContentTitle(context.getString(R.string.halavi))
+        val n = NotificationCompat.Builder(context, CHANNEL_PARVE)
+            .setSmallIcon(R.drawable.ic_stat_parve)
+            .setContentTitle(context.getString(R.string.parve))
             .setContentText(text)
-            .setPriority(if (showIcon) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_MIN)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
             .build()
-        notify(context, ID_HALAVI, n)
+        notify(context, ID_PARVE, n)
     }
 
-    fun cancelHalavi(context: Context) {
-        NotificationManagerCompat.from(context).cancel(ID_HALAVI)
+    fun cancelParve(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_PARVE)
     }
 
     private fun notify(context: Context, id: Int, n: android.app.Notification) {
@@ -136,7 +136,7 @@ object Notifications {
         try {
             nm.notify(id, n)
         } catch (_: SecurityException) {
-            // POST_NOTIFICATIONS not granted; the in-app screen still shows the state.
+            // POST_NOTIFICATIONS not granted; the app and widget still show the state.
         }
     }
 }

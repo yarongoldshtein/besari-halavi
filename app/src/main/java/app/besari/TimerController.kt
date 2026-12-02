@@ -8,33 +8,39 @@ import android.os.Build
 
 object TimerController {
 
-    fun start(context: Context) {
-        val minutes = TimerPrefs.durationMinutes(context)
+    /** Starts [mode]'s timer, replacing any timer that is already running. */
+    fun start(context: Context, mode: Mode) {
+        val minutes = TimerPrefs.durationMinutes(context, mode)
         val end = System.currentTimeMillis() + minutes * 60_000L
-        TimerPrefs.setEndTimeMillis(context, end)
-        Notifications.cancelHalavi(context)
-        Notifications.showBesari(context, end)
+        TimerPrefs.setActive(context, mode, end)
+        Notifications.cancelParve(context)
+        Notifications.showTimer(context, mode, end)
         scheduleAlarm(context, end)
+        BesariWidget.updateAll(context)
     }
 
-    /** Ends BESARI: removes the status-bar icon and sends the HALAVI push. */
+    /** Back to PARVE: removes the status-bar icon and sends the PARVE push. */
     fun finish(context: Context, stoppedEarly: Boolean) {
-        if (!TimerPrefs.isRunning(context)) return
-        TimerPrefs.setEndTimeMillis(context, 0L)
+        val mode = TimerPrefs.activeMode(context) ?: return
+        TimerPrefs.setActive(context, null, 0L)
         cancelAlarm(context)
-        Notifications.cancelBesari(context)
-        Notifications.showHalavi(context, stoppedEarly)
+        Notifications.cancelTimer(context)
+        Notifications.showParve(context, mode, stoppedEarly)
+        BesariWidget.updateAll(context)
     }
 
-    /** Re-creates the notification and alarm after reboot / update / permission change. */
+    /** Re-creates the notification, alarm and widget after reboot / update / settings change. */
     fun restore(context: Context) {
+        val mode = TimerPrefs.activeMode(context)
         val end = TimerPrefs.endTimeMillis(context)
-        if (end == 0L) return
-        if (end <= System.currentTimeMillis()) {
-            finish(context, stoppedEarly = false)
-        } else {
-            Notifications.showBesari(context, end)
-            scheduleAlarm(context, end)
+        when {
+            mode == null -> BesariWidget.updateAll(context)
+            end <= System.currentTimeMillis() -> finish(context, stoppedEarly = false)
+            else -> {
+                Notifications.showTimer(context, mode, end)
+                scheduleAlarm(context, end)
+                BesariWidget.updateAll(context)
+            }
         }
     }
 

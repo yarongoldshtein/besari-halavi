@@ -2,32 +2,40 @@ package app.besari
 
 import android.content.Context
 
-/** Persistent timer state. endTimeMillis == 0 means the timer is not running (HALAVI). */
+/** Persistent timer state. No active mode (end time 0) means PARVE. */
 object TimerPrefs {
     private const val FILE = "besari_timer"
-    private const val KEY_DURATION_MIN = "duration_minutes"
     private const val KEY_END_TIME = "end_time_millis"
+    private const val KEY_ACTIVE_MODE = "active_mode"
     private const val KEY_SHOW_BESARI_ICON = "show_besari_icon"
     private const val KEY_SHOW_HALAVI_ICON = "show_halavi_icon"
-
-    const val DEFAULT_DURATION_MIN = 6 * 60
-    val PRESET_HOURS = listOf(1, 3, 4, 5, 6)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun durationMinutes(context: Context): Int =
-        prefs(context).getInt(KEY_DURATION_MIN, DEFAULT_DURATION_MIN)
+    private fun durationKey(mode: Mode) = "duration_${mode.key}"
 
-    fun setDurationMinutes(context: Context, minutes: Int) {
-        prefs(context).edit().putInt(KEY_DURATION_MIN, minutes.coerceAtLeast(1)).apply()
+    fun durationMinutes(context: Context, mode: Mode): Int =
+        prefs(context).getInt(durationKey(mode), mode.defaultMinutes)
+
+    fun setDurationMinutes(context: Context, mode: Mode, minutes: Int) {
+        prefs(context).edit().putInt(durationKey(mode), minutes.coerceAtLeast(1)).apply()
     }
 
     fun endTimeMillis(context: Context): Long = prefs(context).getLong(KEY_END_TIME, 0L)
 
-    fun setEndTimeMillis(context: Context, end: Long) {
+    /** The running timer, or null when PARVE. Timers started before modes existed count as BEEF. */
+    fun activeMode(context: Context): Mode? {
+        if (endTimeMillis(context) == 0L) return null
+        return Mode.fromKey(prefs(context).getString(KEY_ACTIVE_MODE, null)) ?: Mode.BEEF
+    }
+
+    fun setActive(context: Context, mode: Mode?, end: Long) {
         // commit() so the state is on disk before a receiver/process may die.
-        prefs(context).edit().putLong(KEY_END_TIME, end).commit()
+        prefs(context).edit()
+            .putLong(KEY_END_TIME, if (mode == null) 0L else end)
+            .putString(KEY_ACTIVE_MODE, mode?.key)
+            .commit()
     }
 
     fun isRunning(context: Context): Boolean = endTimeMillis(context) > 0L
@@ -45,6 +53,9 @@ object TimerPrefs {
     fun setShowHalaviIcon(context: Context, show: Boolean) {
         prefs(context).edit().putBoolean(KEY_SHOW_HALAVI_ICON, show).apply()
     }
+
+    fun showIcon(context: Context, mode: Mode): Boolean =
+        if (mode.isBesari) showBesariIcon(context) else showHalaviIcon(context)
 }
 
 fun formatDuration(minutes: Int): String {

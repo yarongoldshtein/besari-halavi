@@ -1,10 +1,11 @@
 package app.besari
 
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Internal (non-exported) receiver for the alarm and notification actions. */
+/** Internal (non-exported) receiver for the alarm, notification and widget actions. */
 class TimerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val end = TimerPrefs.endTimeMillis(context)
@@ -19,14 +20,40 @@ class TimerReceiver : BroadcastReceiver() {
                 }
             }
             ACTION_STOP -> TimerController.finish(context, stoppedEarly = true)
-            ACTION_REPOST -> if (end - now > 2_000) Notifications.showBesari(context, end)
+            ACTION_START -> Mode.fromKey(intent.getStringExtra(EXTRA_MODE))
+                ?.let { TimerController.start(context, it) }
+            ACTION_REPOST -> {
+                val mode = TimerPrefs.activeMode(context) ?: return
+                if (end - now > 2_000) Notifications.showTimer(context, mode, end)
+            }
         }
     }
 
     companion object {
         const val ACTION_FINISH = "app.besari.action.FINISH"
         const val ACTION_STOP = "app.besari.action.STOP"
+        const val ACTION_START = "app.besari.action.START"
         const val ACTION_REPOST = "app.besari.action.REPOST"
+        private const val EXTRA_MODE = "mode"
+
+        fun stopIntent(context: Context): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                1,
+                Intent(context, TimerReceiver::class.java).setAction(ACTION_STOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        /** Distinct request codes so each mode gets its own PendingIntent. */
+        fun startIntent(context: Context, mode: Mode): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                10 + mode.ordinal,
+                Intent(context, TimerReceiver::class.java)
+                    .setAction(ACTION_START)
+                    .putExtra(EXTRA_MODE, mode.key),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
     }
 }
 
