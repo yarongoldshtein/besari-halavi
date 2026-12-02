@@ -38,17 +38,17 @@ class WidgetTest {
     @Test
     fun largeWidget_showsFullStateAndStopOnlyWhileRunning() {
         val id = add(BesariWidget::class.java, R.layout.widget_besari)
-        assertEquals("PARVE", stateText(id))
+        assertEquals("פרווה", stateText(id))
         assertEquals(View.GONE, visibility(id, R.id.widget_stop))
         assertEquals(View.GONE, visibility(id, R.id.widget_timer))
 
         TimerController.start(context, Mode.BEEF)
-        assertEquals("BESARI · Beef", stateText(id))
+        assertEquals("בשרי · בקר", stateText(id))
         assertEquals(View.VISIBLE, visibility(id, R.id.widget_stop))
         assertEquals(View.VISIBLE, visibility(id, R.id.widget_timer))
 
         TimerController.finish(context, stoppedEarly = true)
-        assertEquals("PARVE", stateText(id))
+        assertEquals("פרווה", stateText(id))
         assertEquals(View.GONE, visibility(id, R.id.widget_stop))
     }
 
@@ -59,11 +59,11 @@ class WidgetTest {
         val mini = add(BesariWidgetMini::class.java, R.layout.widget_mini)
 
         TimerController.start(context, Mode.CHICKEN)
-        listOf(strip, square, mini).forEach { assertEquals("BESARI", stateText(it)) }
+        listOf(strip, square, mini).forEach { assertEquals("בשרי", stateText(it)) }
         assertEquals(View.VISIBLE, visibility(strip, R.id.widget_stop))
         assertEquals(View.VISIBLE, visibility(square, R.id.widget_stop))
 
         TimerController.start(context, Mode.DAIRY)
-        listOf(strip, square, mini).forEach { assertEquals("HALAVI", stateText(it)) }
+        listOf(strip, square, mini).forEach { assertEquals("חלבי", stateText(it)) }
     }
 }

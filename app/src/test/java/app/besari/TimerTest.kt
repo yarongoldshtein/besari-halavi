@@ -83,8 +83,8 @@ class TimerTest {
 
         val n = timerNotification()
         assertNotNull(n)
-        assertEquals("BESARI · Beef", n!!.title())
-        assertTrue(n.text()!!.startsWith("Until "))
+        assertEquals("בשרי · בקר", n!!.title())
+        assertTrue(n.text()!!.startsWith("עד "))
         assertEquals(R.drawable.ic_stat_cow, n.smallIcon.resId)
         assertEquals("timer_ongoing", n.channelId)
         assertTrue(n.flags and Notification.FLAG_ONGOING_EVENT != 0)
@@ -99,7 +99,7 @@ class TimerTest {
 
         val end = TimerPrefs.endTimeMillis(context)
         assertTrue(end - before in (90 * 60_000L)..(90 * 60_000L + 5_000))
-        assertEquals("BESARI · Chicken", timerNotification()!!.title())
+        assertEquals("בשרי · עוף", timerNotification()!!.title())
         assertEquals(R.drawable.ic_stat_chicken, timerNotification()!!.smallIcon.resId)
     }
 
@@ -110,7 +110,7 @@ class TimerTest {
 
         assertEquals(Mode.DAIRY, TimerPrefs.activeMode(context))
         assertEquals(1, timerNotifications().size)
-        assertEquals("HALAVI", timerNotification()!!.title())
+        assertEquals("חלבי", timerNotification()!!.title())
         assertEquals(R.drawable.ic_stat_halavi, timerNotification()!!.smallIcon.resId)
         assertNull("replacing a timer is not the end of a timer", parveNotification())
     }
@@ -125,8 +125,8 @@ class TimerTest {
         assertNull(timerNotification())
         assertNull(nextAlarm())
         val n = parveNotification()
-        assertEquals("PARVE", n!!.title())
-        assertEquals("Timer stopped. You can now eat dairy.", n.text())
+        assertEquals("פרווה", n!!.title())
+        assertEquals("הטיימר נעצר. אפשר לאכול חלבי.", n.text())
         assertEquals(R.drawable.ic_stat_parve, n.smallIcon.resId)
     }
 
@@ -136,7 +136,7 @@ class TimerTest {
         TimerController.finish(context, stoppedEarly = false)
 
         assertNull(TimerPrefs.activeMode(context))
-        assertEquals("Time is up. You can now eat meat!", parveNotification()!!.text())
+        assertEquals("הזמן עבר. אפשר לאכול בשרי!", parveNotification()!!.text())
     }
 
     @Test
@@ -151,7 +151,7 @@ class TimerTest {
         TimerController.restore(context)
 
         assertNull(TimerPrefs.activeMode(context))
-        assertEquals("Time is up. You can now eat dairy!", parveNotification()!!.text())
+        assertEquals("הזמן עבר. אפשר לאכול חלבי!", parveNotification()!!.text())
     }
 
     @Test
@@ -159,7 +159,7 @@ class TimerTest {
         TimerPrefs.setActive(context, Mode.CHICKEN, System.currentTimeMillis() + 60_000)
         TimerController.restore(context)
 
-        assertEquals("BESARI · Chicken", timerNotification()!!.title())
+        assertEquals("בשרי · עוף", timerNotification()!!.title())
         assertNotNull(nextAlarm())
     }
 
@@ -204,7 +204,7 @@ class TimerTest {
 
         receive(TimerReceiver.ACTION_STOP)
         assertNull(TimerPrefs.activeMode(context))
-        assertEquals("Timer stopped. You can now eat meat.", parveNotification()!!.text())
+        assertEquals("הטיימר נעצר. אפשר לאכול בשרי.", parveNotification()!!.text())
     }
 
     @Test

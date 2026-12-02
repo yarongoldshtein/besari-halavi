@@ -10,11 +10,15 @@ import org.junit.Test
 class FormatAndModeTest {
 
     @Test
-    fun formatDuration_readableHoursAndMinutes() {
-        assertEquals("1 hour", formatDuration(60))
-        assertEquals("6 hours", formatDuration(360))
-        assertEquals("15 min", formatDuration(15))
-        assertEquals("2 h 30 min", formatDuration(150))
+    fun formatDuration_hebrewHoursAndMinutes() {
+        assertEquals("שעה", formatDuration(60))
+        assertEquals("שעתיים", formatDuration(120))
+        assertEquals("6 שעות", formatDuration(360))
+        assertEquals("דקה", formatDuration(1))
+        assertEquals("15 דקות", formatDuration(15))
+        assertEquals("שעה ו-30 דקות", formatDuration(90))
+        assertEquals("שעתיים ו-30 דקות", formatDuration(150))
+        assertEquals("3 שעות ודקה", formatDuration(181))
     }
 
     @Test

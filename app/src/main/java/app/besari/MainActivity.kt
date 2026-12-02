@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,12 +61,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -89,13 +92,16 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = lightColorScheme(primary = MeatRed, secondary = MilkBlue)
             ) {
-                var screen by rememberSaveable { mutableStateOf("timer") }
-                when (screen) {
-                    "settings" -> {
-                        BackHandler { screen = "timer" }
-                        SettingsScreen(onBack = { screen = "timer" })
+                // The app is in Hebrew, so lay it out right-to-left on any phone language.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    var screen by rememberSaveable { mutableStateOf("timer") }
+                    when (screen) {
+                        "settings" -> {
+                            BackHandler { screen = "timer" }
+                            SettingsScreen(onBack = { screen = "timer" })
+                        }
+                        else -> TimerScreen(onOpenSettings = { screen = "settings" })
                     }
-                    else -> TimerScreen(onOpenSettings = { screen = "settings" })
                 }
             }
         }

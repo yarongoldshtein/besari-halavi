@@ -61,11 +61,18 @@ object TimerPrefs {
 fun formatDuration(minutes: Int): String {
     val h = minutes / 60
     val m = minutes % 60
+    val hours = when (h) {
+        1 -> "שעה"
+        2 -> "שעתיים"
+        else -> "$h שעות"
+    }
+    val mins = if (m == 1) "דקה" else "$m דקות"
     return when {
-        m == 0 && h == 1 -> "1 hour"
-        m == 0 -> "$h hours"
-        h == 0 -> "$m min"
-        else -> "$h h $m min"
+        m == 0 -> hours
+        h == 0 -> mins
+        // "ו-30 דקות" before a number, "ודקה" before a word
+        m == 1 -> "$hours ו$mins"
+        else -> "$hours ו-$mins"
     }
 }
 

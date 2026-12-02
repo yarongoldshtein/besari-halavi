@@ -1,6 +1,8 @@
-# Besari Halavi
+# Parve
 
 A tiny Android app that tracks the wait between meat and dairy. You start as **PARVE** (neutral). After chicken or beef you are **BESARI** until the wait is over; after dairy you are **HALAVI**. When the timer ends you are PARVE again.
+
+The app is in Hebrew (right-to-left): בשרי / חלבי / פרווה.
 
 ## Features
 
