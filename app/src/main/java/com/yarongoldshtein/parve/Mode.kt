@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 /** The three timers. When none is running the user is PARVE (neutral). */
 enum class Mode(

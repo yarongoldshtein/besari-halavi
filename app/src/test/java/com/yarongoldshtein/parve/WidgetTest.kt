@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
@@ -37,7 +37,7 @@ class WidgetTest {
 
     @Test
     fun largeWidget_showsFullStateAndStopOnlyWhileRunning() {
-        val id = add(BesariWidget::class.java, R.layout.widget_besari)
+        val id = add(ParveWidgetLarge::class.java, R.layout.widget_large)
         assertEquals("פרווה", stateText(id))
         assertEquals(View.GONE, visibility(id, R.id.widget_stop))
         assertEquals(View.GONE, visibility(id, R.id.widget_timer))
@@ -54,9 +54,9 @@ class WidgetTest {
 
     @Test
     fun hiddenTimersLoseTheirWidgetButtons() {
-        val large = add(BesariWidget::class.java, R.layout.widget_besari)
-        val strip = add(BesariWidgetStrip::class.java, R.layout.widget_strip)
-        val square = add(BesariWidgetSquare::class.java, R.layout.widget_square)
+        val large = add(ParveWidgetLarge::class.java, R.layout.widget_large)
+        val strip = add(ParveWidgetStrip::class.java, R.layout.widget_strip)
+        val square = add(ParveWidgetSquare::class.java, R.layout.widget_square)
 
         TimerPrefs.setTimerShown(context, Mode.CHICKEN, false)
         BaseWidget.updateAll(context)
@@ -74,9 +74,9 @@ class WidgetTest {
 
     @Test
     fun compactWidgets_showShortState() {
-        val strip = add(BesariWidgetStrip::class.java, R.layout.widget_strip)
-        val square = add(BesariWidgetSquare::class.java, R.layout.widget_square)
-        val mini = add(BesariWidgetMini::class.java, R.layout.widget_mini)
+        val strip = add(ParveWidgetStrip::class.java, R.layout.widget_strip)
+        val square = add(ParveWidgetSquare::class.java, R.layout.widget_square)
+        val mini = add(ParveWidgetMini::class.java, R.layout.widget_mini)
 
         TimerController.start(context, Mode.CHICKEN)
         listOf(strip, square, mini).forEach { assertEquals("בשרי", stateText(it)) }

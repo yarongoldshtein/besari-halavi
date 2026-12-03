@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "app.besari"
+    namespace = "com.yarongoldshtein.parve"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.besari"
+        applicationId = "com.yarongoldshtein.parve"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

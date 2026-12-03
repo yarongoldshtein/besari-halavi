@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -80,7 +80,7 @@ abstract class BaseWidget(
 
     companion object {
         private val PROVIDERS: List<BaseWidget> by lazy {
-            listOf(BesariWidget(), BesariWidgetStrip(), BesariWidgetSquare(), BesariWidgetMini())
+            listOf(ParveWidgetLarge(), ParveWidgetStrip(), ParveWidgetSquare(), ParveWidgetMini())
         }
 
         fun updateAll(context: Context) {
@@ -94,13 +94,13 @@ abstract class BaseWidget(
 }
 
 /** 4×2: picture, full state title, countdown, and text buttons. */
-class BesariWidget : BaseWidget(R.layout.widget_besari, compact = false, hasButtons = true)
+class ParveWidgetLarge : BaseWidget(R.layout.widget_large, compact = false, hasButtons = true)
 
 /** 4×1: one row with picture, state, countdown and icon buttons. */
-class BesariWidgetStrip : BaseWidget(R.layout.widget_strip, compact = true, hasButtons = true)
+class ParveWidgetStrip : BaseWidget(R.layout.widget_strip, compact = true, hasButtons = true)
 
 /** 2×2: state and countdown on top, 2×2 grid of icon buttons. */
-class BesariWidgetSquare : BaseWidget(R.layout.widget_square, compact = true, hasButtons = true)
+class ParveWidgetSquare : BaseWidget(R.layout.widget_square, compact = true, hasButtons = true)
 
 /** 2×1: picture, state and countdown only; tap opens the app. */
-class BesariWidgetMini : BaseWidget(R.layout.widget_mini, compact = true, hasButtons = false)
+class ParveWidgetMini : BaseWidget(R.layout.widget_mini, compact = true, hasButtons = false)

@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.content.Context
 import java.text.SimpleDateFormat
@@ -7,7 +7,7 @@ import java.util.Locale
 
 /** Persistent timer state. No active mode (end time 0) means PARVE. */
 object TimerPrefs {
-    private const val FILE = "besari_timer"
+    private const val FILE = "parve_timer"
     private const val KEY_END_TIME = "end_time_millis"
     private const val KEY_ACTIVE_MODE = "active_mode"
     private const val KEY_SHOW_BESARI_ICON = "show_besari_icon"
@@ -27,7 +27,7 @@ object TimerPrefs {
 
     fun endTimeMillis(context: Context): Long = prefs(context).getLong(KEY_END_TIME, 0L)
 
-    /** The running timer, or null when PARVE. Timers started before modes existed count as BEEF. */
+    /** The running timer, or null when PARVE. A timer saved without a mode counts as BEEF. */
     fun activeMode(context: Context): Mode? {
         if (endTimeMillis(context) == 0L) return null
         return Mode.fromKey(prefs(context).getString(KEY_ACTIVE_MODE, null)) ?: Mode.BEEF

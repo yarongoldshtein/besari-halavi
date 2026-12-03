@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -30,10 +30,10 @@ class TimerReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_FINISH = "app.besari.action.FINISH"
-        const val ACTION_STOP = "app.besari.action.STOP"
-        const val ACTION_START = "app.besari.action.START"
-        const val ACTION_REPOST = "app.besari.action.REPOST"
+        const val ACTION_FINISH = "com.yarongoldshtein.parve.action.FINISH"
+        const val ACTION_STOP = "com.yarongoldshtein.parve.action.STOP"
+        const val ACTION_START = "com.yarongoldshtein.parve.action.START"
+        const val ACTION_REPOST = "com.yarongoldshtein.parve.action.REPOST"
         const val EXTRA_MODE = "mode"
 
         fun stopIntent(context: Context): PendingIntent =

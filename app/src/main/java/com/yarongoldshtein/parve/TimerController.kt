@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.app.AlarmManager
 import android.app.PendingIntent

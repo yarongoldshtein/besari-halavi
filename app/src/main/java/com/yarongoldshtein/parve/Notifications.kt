@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,15 +13,11 @@ object Notifications {
     // MIN importance = shown in the notification shade only, no status-bar icon.
     private const val CHANNEL_TIMER_HIDDEN = "timer_ongoing_hidden"
     private const val CHANNEL_PARVE = "parve_alert"
-    private val OLD_CHANNELS = listOf(
-        "besari_ongoing", "besari_ongoing_hidden", "halavi_alert", "halavi_alert_hidden",
-    )
     private const val ID_TIMER = 1
     private const val ID_PARVE = 2
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
-        OLD_CHANNELS.forEach { nm.deleteNotificationChannel(it) }
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_TIMER,

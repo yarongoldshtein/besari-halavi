@@ -1,4 +1,4 @@
-package app.besari
+package com.yarongoldshtein.parve
 
 import android.Manifest
 import android.app.AlarmManager
@@ -217,7 +217,7 @@ class TimerTest {
 
     @Test
     fun timerFromOlderVersionWithoutModeCountsAsBeef() {
-        context.getSharedPreferences("besari_timer", Context.MODE_PRIVATE).edit()
+        context.getSharedPreferences("parve_timer", Context.MODE_PRIVATE).edit()
             .putLong("end_time_millis", System.currentTimeMillis() + 60_000)
             .commit()
         assertEquals(Mode.BEEF, TimerPrefs.activeMode(context))
