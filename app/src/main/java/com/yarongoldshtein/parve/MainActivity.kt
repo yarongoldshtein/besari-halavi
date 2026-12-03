@@ -266,6 +266,9 @@ private fun SettingsScreen(onBack: () -> Unit) {
     var showBesari by remember { mutableStateOf(TimerPrefs.showBesariIcon(context)) }
     var showHalavi by remember { mutableStateOf(TimerPrefs.showHalaviIcon(context)) }
     var shown by remember { mutableStateOf(TimerPrefs.shownModes(context)) }
+    var parveNotify by remember { mutableStateOf(TimerPrefs.parveNotify(context)) }
+    var parveSound by remember { mutableStateOf(TimerPrefs.parveSound(context)) }
+    var vibrate by remember { mutableStateOf(TimerPrefs.vibrate(context)) }
 
     LifecycleResumeEffect(Unit) {
         exactAllowed = TimerController.canScheduleExact(context)
@@ -351,6 +354,40 @@ private fun SettingsScreen(onBack: () -> Unit) {
                     showHalavi = it
                     TimerPrefs.setShowHalaviIcon(context, it)
                     refreshRunningTimer()
+                },
+            )
+            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+            Text(
+                stringResource(R.string.alerts),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+            SwitchRow(
+                title = stringResource(R.string.parve_notify),
+                description = stringResource(R.string.parve_notify_desc),
+                checked = parveNotify,
+                onChange = {
+                    parveNotify = it
+                    TimerPrefs.setParveNotify(context, it)
+                },
+            )
+            SwitchRow(
+                title = stringResource(R.string.sound),
+                description = stringResource(R.string.sound_desc),
+                checked = parveSound,
+                enabled = parveNotify,
+                onChange = {
+                    parveSound = it
+                    TimerPrefs.setParveSound(context, it)
+                },
+            )
+            SwitchRow(
+                title = stringResource(R.string.vibration),
+                description = stringResource(R.string.vibration_desc),
+                checked = vibrate,
+                onChange = {
+                    vibrate = it
+                    TimerPrefs.setVibrate(context, it)
                 },
             )
             if (!exactAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -505,6 +542,7 @@ private fun SwitchRow(
 private fun InteractiveArt(mode: Mode?) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     val rotation = remember(mode) { Animatable(0f) }
     val squash = remember(mode) { Animatable(1f) }
     val effect = remember(mode) { Animatable(0f) }
@@ -517,7 +555,7 @@ private fun InteractiveArt(mode: Mode?) {
     }
 
     fun play() {
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (TimerPrefs.vibrate(context)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch {
             when (mode) {
                 Mode.CHICKEN -> {

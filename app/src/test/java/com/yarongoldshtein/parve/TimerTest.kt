@@ -38,7 +38,7 @@ class TimerTest {
     private fun timerNotification() = timerNotifications().singleOrNull()
 
     private fun parveNotification() =
-        shadowOf(nm).allNotifications.singleOrNull { it.channelId == "parve_alert" }
+        shadowOf(nm).allNotifications.singleOrNull { it.channelId.startsWith("parve_") }
 
     private fun Notification.title() = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
 
@@ -238,6 +238,50 @@ class TimerTest {
         receive(TimerReceiver.ACTION_START, "pork")
         receive(TimerReceiver.ACTION_START)
         assertNull(TimerPrefs.activeMode(context))
+    }
+
+    @Test
+    fun parveNotificationOff_sendsNothing() {
+        TimerPrefs.setParveNotify(context, false)
+        TimerController.start(context, Mode.BEEF)
+        TimerController.finish(context, stoppedEarly = false)
+
+        assertNull(TimerPrefs.activeMode(context))
+        assertNull(timerNotification())
+        assertNull(parveNotification())
+    }
+
+    @Test
+    fun parveNotification_usesChannelForSoundAndVibrationChoice() {
+        fun channelAfterTimer(sound: Boolean, vibrate: Boolean): android.app.NotificationChannel {
+            TimerPrefs.setParveSound(context, sound)
+            TimerPrefs.setVibrate(context, vibrate)
+            TimerController.start(context, Mode.DAIRY)
+            TimerController.finish(context, stoppedEarly = false)
+            return nm.getNotificationChannel(parveNotification()!!.channelId)
+        }
+
+        channelAfterTimer(sound = true, vibrate = true).let {
+            assertEquals("parve_sound_vibrate", it.id)
+            assertNotNull(it.sound)
+            assertTrue(it.shouldVibrate())
+        }
+        channelAfterTimer(sound = false, vibrate = true).let {
+            assertEquals("parve_vibrate", it.id)
+            assertNull(it.sound)
+            assertTrue(it.shouldVibrate())
+        }
+        channelAfterTimer(sound = true, vibrate = false).let {
+            assertEquals("parve_sound", it.id)
+            assertNotNull(it.sound)
+            assertFalse(it.shouldVibrate())
+        }
+        channelAfterTimer(sound = false, vibrate = false).let {
+            assertEquals("parve_quiet", it.id)
+            assertNull(it.sound)
+            assertFalse(it.shouldVibrate())
+        }
+        assertNull("the old single channel is removed", nm.getNotificationChannel("parve_alert"))
     }
 
     @Test

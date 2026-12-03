@@ -12,6 +12,9 @@ object TimerPrefs {
     private const val KEY_ACTIVE_MODE = "active_mode"
     private const val KEY_SHOW_BESARI_ICON = "show_besari_icon"
     private const val KEY_SHOW_HALAVI_ICON = "show_halavi_icon"
+    private const val KEY_PARVE_NOTIFY = "parve_notify"
+    private const val KEY_PARVE_SOUND = "parve_sound"
+    private const val KEY_VIBRATE = "vibrate"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -71,6 +74,23 @@ object TimerPrefs {
         prefs(context).edit().putBoolean(shownKey(mode), show).apply()
         return true
     }
+
+    /** Send the PARVE notification when a timer ends or is stopped. */
+    fun parveNotify(context: Context) = prefs(context).getBoolean(KEY_PARVE_NOTIFY, true)
+
+    fun setParveNotify(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean(KEY_PARVE_NOTIFY, on).apply()
+
+    fun parveSound(context: Context) = prefs(context).getBoolean(KEY_PARVE_SOUND, true)
+
+    fun setParveSound(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean(KEY_PARVE_SOUND, on).apply()
+
+    /** Vibration for the PARVE notification and for tapping the picture. */
+    fun vibrate(context: Context) = prefs(context).getBoolean(KEY_VIBRATE, true)
+
+    fun setVibrate(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean(KEY_VIBRATE, on).apply()
 
     fun showIcon(context: Context, mode: Mode): Boolean =
         if (mode.isBesari) showBesariIcon(context) else showHalaviIcon(context)

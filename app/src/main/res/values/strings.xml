@@ -37,6 +37,16 @@
     <string name="art_hint">הקישו על הציור</string>
     <string name="moo">מוווו!</string>
     <string name="status_bar">שורת המצב</string>
+    <string name="alerts">התראות</string>
+    <string name="parve_notify">התראה בסיום</string>
+    <string name="parve_notify_desc">הודעה כשהטיימר מסתיים או נעצר וחוזרים להיות פרווה</string>
+    <string name="sound">צליל</string>
+    <string name="sound_desc">צליל בהתראת הסיום</string>
+    <string name="vibration">רטט</string>
+    <string name="vibration_desc">רטט בהתראת הסיום ובהקשה על הציור</string>
+    <string name="channel_parve_no_sound">התראות פרווה (בלי צליל)</string>
+    <string name="channel_parve_no_vibration">התראות פרווה (בלי רטט)</string>
+    <string name="channel_parve_quiet">התראות פרווה (בלי צליל ורטט)</string>
     <string name="show_besari_icon">הצגת סמל בשרי</string>
     <string name="show_besari_icon_desc">בזמן שטיימר עוף או בקר פועל. כשכבוי, הטיימר נשאר בלוח ההתראות בלי סמל.</string>
     <string name="show_halavi_icon">הצגת סמל חלבי</string>

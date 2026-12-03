@@ -12,12 +12,17 @@ object Notifications {
     private const val CHANNEL_TIMER = "timer_ongoing"
     // MIN importance = shown in the notification shade only, no status-bar icon.
     private const val CHANNEL_TIMER_HIDDEN = "timer_ongoing_hidden"
-    private const val CHANNEL_PARVE = "parve_alert"
+    // Android can't change a channel's sound/vibration later, so one channel per combination.
+    private const val CHANNEL_PARVE = "parve_sound_vibrate"
+    private const val CHANNEL_PARVE_NO_SOUND = "parve_vibrate"
+    private const val CHANNEL_PARVE_NO_VIBRATION = "parve_sound"
+    private const val CHANNEL_PARVE_QUIET = "parve_quiet"
     private const val ID_TIMER = 1
     private const val ID_PARVE = 2
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel("parve_alert") // replaced by the four channels below
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_TIMER,
@@ -35,12 +40,26 @@ object Notifications {
                 NotificationManager.IMPORTANCE_MIN,
             ).apply { setShowBadge(false) }
         )
+        parveChannel(context, nm, CHANNEL_PARVE, R.string.channel_parve, sound = true, vibrate = true)
+        parveChannel(context, nm, CHANNEL_PARVE_NO_SOUND, R.string.channel_parve_no_sound, sound = false, vibrate = true)
+        parveChannel(context, nm, CHANNEL_PARVE_NO_VIBRATION, R.string.channel_parve_no_vibration, sound = true, vibrate = false)
+        parveChannel(context, nm, CHANNEL_PARVE_QUIET, R.string.channel_parve_quiet, sound = false, vibrate = false)
+    }
+
+    private fun parveChannel(
+        context: Context,
+        nm: NotificationManager,
+        id: String,
+        nameRes: Int,
+        sound: Boolean,
+        vibrate: Boolean,
+    ) {
         nm.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_PARVE,
-                context.getString(R.string.channel_parve),
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = context.getString(R.string.channel_parve_desc) }
+            NotificationChannel(id, context.getString(nameRes), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = context.getString(R.string.channel_parve_desc)
+                enableVibration(vibrate)
+                if (!sound) setSound(null, null)
+            }
         )
     }
 
@@ -99,6 +118,7 @@ object Notifications {
 
     /** Push notification: back to PARVE after [endedMode]'s timer. */
     fun showParve(context: Context, endedMode: Mode, stoppedEarly: Boolean) {
+        if (!TimerPrefs.parveNotify(context)) return
         createChannels(context)
         val text = context.getString(
             when {
@@ -108,7 +128,15 @@ object Notifications {
                 else -> R.string.parve_after_dairy
             }
         )
-        val n = NotificationCompat.Builder(context, CHANNEL_PARVE)
+        val sound = TimerPrefs.parveSound(context)
+        val vibrate = TimerPrefs.vibrate(context)
+        val channel = when {
+            sound && vibrate -> CHANNEL_PARVE
+            vibrate -> CHANNEL_PARVE_NO_SOUND
+            sound -> CHANNEL_PARVE_NO_VIBRATION
+            else -> CHANNEL_PARVE_QUIET
+        }
+        val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_parve)
             .setContentTitle(context.getString(R.string.parve))
             .setContentText(text)
