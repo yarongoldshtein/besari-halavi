@@ -16,7 +16,25 @@ android {
         versionName = "1.0"
     }
 
+    // One permanent key so every build installs as an update. The key file and password
+    // come from the environment (GitHub secrets in CI); without them the normal
+    // per-machine debug key is used.
+    val sharedKeystore = System.getenv("SIGNING_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (sharedKeystore != null) {
+            create("shared") {
+                storeFile = sharedKeystore
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = "parve"
+                keyPassword = System.getenv("SIGNING_STORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (sharedKeystore != null) signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
         }
