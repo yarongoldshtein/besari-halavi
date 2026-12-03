@@ -37,6 +37,17 @@
     <string name="art_hint">הקישו על הציור</string>
     <string name="moo">מוווו!</string>
     <string name="status_bar">שורת המצב</string>
+    <string name="welcome_title">ברוכים הבאים ל-Parve</string>
+    <string name="welcome_text">Parve עוזר לדעת מתי אפשר לאכול חלבי אחרי בשר, ובשרי אחרי חלב. כדי שזה יעבוד הכי טוב, כדאי לאשר שתי הרשאות:</string>
+    <string name="perm_notifications_title">התראות</string>
+    <string name="perm_notifications_desc">כדי להציג את הטיימר בשורת המצב ולהודיע כשחוזרים להיות פרווה.</string>
+    <string name="perm_notifications_button">אישור התראות</string>
+    <string name="perm_exact_title">התראות מדויקות</string>
+    <string name="perm_exact_desc">כדי שהודעת הפרווה תגיע בדיוק בזמן, ולא באיחור של כמה דקות.</string>
+    <string name="perm_exact_button">פתיחת ההגדרה</string>
+    <string name="permission_granted">✓ אושר</string>
+    <string name="welcome_later">אפשר לאשר גם מאוחר יותר: נבקש שוב כשתפעילו טיימר בפעם הראשונה, ובהגדרות אפשר להפעיל התראות מדויקות.</string>
+    <string name="welcome_continue">המשך</string>
     <string name="alerts">התראות</string>
     <string name="parve_notify">התראה בסיום</string>
     <string name="parve_notify_desc">הודעה כשהטיימר מסתיים או נעצר וחוזרים להיות פרווה</string>

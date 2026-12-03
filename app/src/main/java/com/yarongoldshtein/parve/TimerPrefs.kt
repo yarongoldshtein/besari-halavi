@@ -15,6 +15,7 @@ object TimerPrefs {
     private const val KEY_PARVE_NOTIFY = "parve_notify"
     private const val KEY_PARVE_SOUND = "parve_sound"
     private const val KEY_VIBRATE = "vibrate"
+    private const val KEY_WELCOME_SEEN = "welcome_seen"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -91,6 +92,12 @@ object TimerPrefs {
 
     fun setVibrate(context: Context, on: Boolean) =
         prefs(context).edit().putBoolean(KEY_VIBRATE, on).apply()
+
+    /** The first-launch welcome screen is shown only once. */
+    fun welcomeSeen(context: Context) = prefs(context).getBoolean(KEY_WELCOME_SEEN, false)
+
+    fun setWelcomeSeen(context: Context) =
+        prefs(context).edit().putBoolean(KEY_WELCOME_SEEN, true).apply()
 
     fun showIcon(context: Context, mode: Mode): Boolean =
         if (mode.isBesari) showBesariIcon(context) else showHalaviIcon(context)

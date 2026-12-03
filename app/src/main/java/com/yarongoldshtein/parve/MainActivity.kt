@@ -52,6 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -115,8 +116,11 @@ class MainActivity : ComponentActivity() {
             ) {
                 // The app is in Hebrew, so lay it out right-to-left on any phone language.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    var screen by rememberSaveable { mutableStateOf("timer") }
+                    var screen by rememberSaveable {
+                        mutableStateOf(if (TimerPrefs.welcomeSeen(this@MainActivity)) "timer" else "welcome")
+                    }
                     when (screen) {
+                        "welcome" -> WelcomeScreen(onDone = { screen = "timer" })
                         "settings" -> {
                             BackHandler { screen = "timer" }
                             SettingsScreen(onBack = { screen = "timer" })
@@ -685,6 +689,121 @@ private fun BoxScope.MilkPour(progress: Float) {
             val puddle = Size(width, 9.dp.toPx())
             drawOval(color = milk, topLeft = topLeft, size = puddle, alpha = alpha)
             drawOval(color = edge, topLeft = topLeft, size = puddle, alpha = alpha, style = outline)
+        }
+    }
+}
+
+/** First launch only: explains and requests the two permissions; "המשך" always works. */
+@Composable
+private fun WelcomeScreen(onDone: () -> Unit) {
+    val context = LocalContext.current
+    fun notificationsGranted() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+    var notificationsOk by remember { mutableStateOf(notificationsGranted()) }
+    var exactOk by remember { mutableStateOf(TimerController.canScheduleExact(context)) }
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { notificationsOk = it }
+    // Picks up the precise-alarm switch when the user returns from system settings.
+    LifecycleResumeEffect(Unit) {
+        notificationsOk = notificationsGranted()
+        exactOk = TimerController.canScheduleExact(context)
+        onPauseOrDispose { }
+    }
+
+    Scaffold { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(painterResource(R.drawable.art_leaf), null, Modifier.size(120.dp))
+            Text(
+                stringResource(R.string.welcome_title),
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = ParveGreen,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.welcome_text),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                PermissionCard(
+                    title = stringResource(R.string.perm_notifications_title),
+                    description = stringResource(R.string.perm_notifications_desc),
+                    button = stringResource(R.string.perm_notifications_button),
+                    granted = notificationsOk,
+                    onRequest = { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                )
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PermissionCard(
+                    title = stringResource(R.string.perm_exact_title),
+                    description = stringResource(R.string.perm_exact_desc),
+                    button = stringResource(R.string.perm_exact_button),
+                    granted = exactOk,
+                    onRequest = {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:${context.packageName}"),
+                            )
+                        )
+                    },
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(R.string.welcome_later),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = {
+                    TimerPrefs.setWelcomeSeen(context)
+                    onDone()
+                },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) { Text(stringResource(R.string.welcome_continue), fontSize = 18.sp) }
+        }
+    }
+}
+
+@Composable
+private fun PermissionCard(
+    title: String,
+    description: String,
+    button: String,
+    granted: Boolean,
+    onRequest: () -> Unit,
+) {
+    OutlinedCard(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            if (granted) {
+                Text(
+                    stringResource(R.string.permission_granted),
+                    color = ParveGreen,
+                    fontWeight = FontWeight.Bold,
+                )
+            } else {
+                OutlinedButton(onClick = onRequest) { Text(button) }
+            }
         }
     }
 }

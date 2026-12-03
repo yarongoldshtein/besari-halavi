@@ -241,6 +241,13 @@ class TimerTest {
     }
 
     @Test
+    fun welcomeScreen_shownOnlyUntilContinue() {
+        assertFalse(TimerPrefs.welcomeSeen(context))
+        TimerPrefs.setWelcomeSeen(context)
+        assertTrue(TimerPrefs.welcomeSeen(context))
+    }
+
+    @Test
     fun parveNotificationOff_sendsNothing() {
         TimerPrefs.setParveNotify(context, false)
         TimerController.start(context, Mode.BEEF)
